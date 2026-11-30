@@ -125,7 +125,7 @@ public class MainViewModel : ReactiveObject
             ref _registers, value);
     }
 
-    private string _pressure1 = "1500";
+    private string _pressure1 = string.Empty;
 
     public string Pressure_1
     {
@@ -135,7 +135,7 @@ public class MainViewModel : ReactiveObject
     }
 
     public float? Opko_1Value { get; private set; }
-    private string _opko1 = "1800";
+    private string _opko1 = string.Empty;
 
     public string Opko_1
     {
@@ -144,7 +144,7 @@ public class MainViewModel : ReactiveObject
             ref _opko1, value);
     }
 
-    private string _temperatureOutlet = "96";
+    private string _temperatureOutlet = string.Empty;
 
     public string TemperatureOutlet
     {
@@ -153,7 +153,7 @@ public class MainViewModel : ReactiveObject
             ref _temperatureOutlet, value);
     }
 
-    private string _temperatureVaporizer = "85";
+    private string _temperatureVaporizer = string.Empty;
 
     public string TemperatureVaporizer
     {

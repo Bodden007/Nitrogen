@@ -124,7 +124,7 @@
                                HorizontalAlignment="Left"
                                Text="B" IsVisible="False" />
                     <TextBlock x:Name="ValueRate_B" Classes="menu_subtext"
-                               Text="0" IsVisible="False" />
+                               IsVisible="False" />
                     <TextBlock Classes="hotkey"  VerticalAlignment="Bottom" Text="1"/>
                 </Grid>
             </Grid>
@@ -148,14 +148,13 @@
                 <!-- Раздельный объем -->
                 <!-- Водительская сторона -->
                 <Grid Grid.Row="1">
-                    <TextBlock x:Name="CombiVolume" Classes="menu_title"
-                               Text="0" />
+                    <TextBlock x:Name="CombiVolume" Classes="menu_title" />
                     <TextBlock x:Name="DsStage" Classes="menu_subtext"
                                HorizontalAlignment="Left"
                                Text="ВС Насос" IsVisible="False"/>
                     <TextBlock x:Name="DsVolume" Grid.Row="1" Classes="menu_subtext"
                                HorizontalAlignment="Center"
-                               Text="60 bbl" IsVisible="False"/>
+                               IsVisible="False"/>
                 </Grid>
 
                 <!-- Пассажирская сторона -->
@@ -165,7 +164,7 @@
                                Text="ПС Насос" IsVisible="False"/>
                     <TextBlock x:Name="PsVolume" Classes="menu_subtext"
                                HorizontalAlignment="Center"
-                               Text="50 bbl" IsVisible="False"/>
+                               IsVisible="False"/>
                     <TextBlock Classes="hotkey"  VerticalAlignment="Bottom" Text="3"/>
                 </Grid>
             </Grid>
