@@ -59,13 +59,16 @@ public sealed class PressureViewModel : ReactiveObject, IDisposable
     // FIXME: Согласовать контракт адресации CoreLink.
     public Task SetZeroAsync()
     {
-        return _client.WriteWordAsync(CoreLinkHoldingMap.CommandPress_Reset, 1);
+        return _client.WriteAsync<ushort>(
+            CoreLinkHoldingMap.CommandPress_Reset, 1);
     }
+
 
     // FIXME: Согласовать контракт адресации CoreLink.
     public Task ResetZeroAsync()
     {
-        return _client.WriteWordAsync(CoreLinkHoldingMap.CommandPress_Reset, 0);
+        return _client.WriteAsync<ushort>(
+            CoreLinkHoldingMap.CommandPress_Reset, 0);
     }
     public async Task SetShutdownAsync()
     {
@@ -79,15 +82,17 @@ public sealed class PressureViewModel : ReactiveObject, IDisposable
         }
 
         // Запись уставки ОПКО.
-        await _client.WriteFloatAsync(CoreLinkHoldingMap.Opko_1, value);
+        await _client.WriteAsync<float>(
+            CoreLinkHoldingMap.Opko_1, value);
 
-        // NOTE: Не отправляем команду применения,
+        // Не отправляем команду применения,
         // если запись уставки завершилась ошибкой.
         if (_client.LastWriteStatus != CoreWriteStatus.Ok)
             return;
 
         // Применение уставки.
-        await _client.WriteWordAsync(CoreLinkHoldingMap.CommandOpko_Set, 1);
+        await _client.WriteAsync<ushort>(
+            CoreLinkHoldingMap.CommandOpko_Set, 1);
     }
     private void MainVmOnPropertyChanged(
         object? sender,
