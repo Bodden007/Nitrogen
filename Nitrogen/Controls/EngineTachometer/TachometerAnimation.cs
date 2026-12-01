@@ -8,7 +8,7 @@ namespace Nitrogen.Controls.EngineTachometer
     internal sealed class TachometerAnimation
     {
         private const int AnimationIntervalMs = 33;
-        private const double AnimationDurationMs = 300;
+        private const double AnimationDurationMs = 100;
         private readonly DispatcherTimer _animationTimer;
         private readonly Action<double> _onUpdate;
         private double _displayedRPM;
