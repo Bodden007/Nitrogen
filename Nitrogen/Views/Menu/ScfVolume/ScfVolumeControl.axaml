@@ -33,7 +33,7 @@
             <Grid ColumnDefinitions="*,*">
                 <TextBlock Grid.Column="0"
                            Classes="menu_subtext"
-                           Text="SCF Стадия"/>
+                           Text="Σ SCF Стадия"/>
                 <TextBox x:Name="TotalScfStageEditTextBox"
                          Grid.Column="1"
                          Classes="Volume"
@@ -45,12 +45,12 @@
             </Grid>
         </Border>
 
-        <!-- A Стадия -->
+        <!-- SCF 1 Стадия -->
         <Border Grid.Row="2">
             <Grid ColumnDefinitions="*,*">
                 <TextBlock Grid.Column="0"
                            Classes="menu_subtext"
-                           Text="A Стадия"/>
+                           Text="Стадия SCF 1"/>
                 <TextBox x:Name="Pump1ScfStageTextBox"
                          Grid.Column="1"
                          Classes="Volume"
@@ -61,12 +61,13 @@
             </Grid>
         </Border>
 
-        <!-- B Стадия: Legacy содержит фиксированное значение -->
+        <!-- SCF 2
+        Стадия: Legacy содержит фиксированное значение -->
         <Border Grid.Row="3">
             <Grid ColumnDefinitions="*,*">
                 <TextBlock Grid.Column="0"
                            Classes="menu_subtext"
-                           Text="B Стадия"/>
+                           Text="Стадия SCF 2"/>
                 <TextBox Grid.Column="1"
                          Classes="Volume"
                          Text="0"/>
@@ -81,7 +82,7 @@
             <Grid ColumnDefinitions="*,*">
                 <TextBlock Grid.Column="0"
                            Classes="menu_subtext"
-                           Text="SCF Работа"/>
+                           Text="Σ SCF Работа"/>
                 <TextBox x:Name="TotalScfJobTextBox"
                          Grid.Column="1"
                          Classes="Volume"
@@ -98,7 +99,7 @@
             <Grid ColumnDefinitions="*,*">
                 <TextBlock Grid.Column="0"
                            Classes="menu_subtext"
-                           Text="A Стадия"/>
+                           Text="Работа SCF 1"/>
                 <TextBox x:Name="Pump1ScfJobTextBox"
                          Grid.Column="1"
                          Classes="Volume"
@@ -114,7 +115,7 @@
             <Grid ColumnDefinitions="*,*">
                 <TextBlock Grid.Column="0"
                            Classes="menu_subtext"
-                           Text="B Стадия"/>
+                           Text="Работа SCF 2"/>
                 <TextBox Grid.Column="1"
                          Classes="Volume"
                          Text="0"/>

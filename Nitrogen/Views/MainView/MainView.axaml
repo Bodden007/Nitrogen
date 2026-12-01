@@ -112,7 +112,7 @@
                 <Grid Grid.Row="1">
                     <TextBlock x:Name="HeaderRate_A" Classes="menu_subtext"
                                HorizontalAlignment="Left"
-                               Text="A" IsVisible="False" />
+                               Text="1 SCF" IsVisible="False" />
                     <TextBlock x:Name="ValueRate" Classes="menu_title"
                                Text="{Binding Pump1TotalScfm}"/>
                     <TextBlock x:Name="ValueRate_A" Classes="menu_subtext"
@@ -122,7 +122,7 @@
                 <Grid Grid.Row="2">
                     <TextBlock x:Name="HeaderRate_B" Classes="menu_subtext"
                                HorizontalAlignment="Left"
-                               Text="B" IsVisible="False" />
+                               Text="2 SCF" IsVisible="False" />
                     <TextBlock x:Name="ValueRate_B" Classes="menu_subtext"
                                IsVisible="False" />
                     <TextBlock Classes="hotkey"  VerticalAlignment="Bottom" Text="1"/>
