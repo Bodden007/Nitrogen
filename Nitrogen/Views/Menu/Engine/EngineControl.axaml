@@ -162,6 +162,7 @@
                     <Run Text="{Binding Pump1Hours, StringFormat='{}{0:0}'}"/>
                 </TextBlock>
 
+
                 <tacho:TachometerControl Grid.Column="0"
                                          Grid.Row="0"
                                          Grid.ColumnSpan="10"

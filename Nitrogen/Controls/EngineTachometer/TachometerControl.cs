@@ -1,4 +1,3 @@
-
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Media;
@@ -7,11 +6,64 @@ using System;
 using System.Globalization;
 using System.Collections.Generic;
 using System.Text;
+using Avalonia.Threading;
+using System.Diagnostics;
+
 
 namespace Nitrogen.Controls.EngineTachometer
 {
     public class TachometerControl : Control
     {
+
+        // DEBUG BEGIN
+#if DEBUG
+
+        // Период вывода статистики, мс.
+        private const double DebugIntervalMs = 5000;
+
+        // Временные метки.
+        private long _debugPeriodStart;
+        private long _debugLastRender;
+
+        // Количество вызовов Render.
+        private int _debugRenderCount;
+
+        // Время выполнения Render.
+        private double _debugRenderTotalMs;
+        private double _debugRenderMaxMs;
+
+        // Интервалы между вызовами Render.
+        private int _debugIntervalCount;
+        private double _debugIntervalTotalMs;
+        private double _debugIntervalMaxMs;
+
+        // Объём выделенной памяти.
+        private long _debugAllocatedBytes;
+
+#endif
+        // DEBUG END
+
+        // DEBUG: Конец блока диагностики производительности.
+
+        // Интервал обновления положения стрелки.
+        private const int AnimationIntervalMs = 33;
+
+        // Продолжительность перемещения стрелки.
+        private const double AnimationDurationMs = 500;
+
+        // Таймер анимации.
+        private readonly DispatcherTimer _animationTimer;
+
+        // Текущее отображаемое значение RPM.
+        private double _displayedRPM;
+
+        // Начальное и конечное значения анимации.
+        private double _startRPM;
+        private double _targetRPM;
+
+        // Время начала анимации.
+        private long _animationStart;
+
         // Перо для стрелки (создаем ОДИН раз)
         private readonly Pen _arrowPen;
 
@@ -47,7 +99,7 @@ namespace Nitrogen.Controls.EngineTachometer
         static TachometerControl()
         {
             CurrentRPMProperty.Changed.AddClassHandler<TachometerControl>(
-                (control, _) => control.InvalidateVisual());
+                (control, _) => control.StartAnimation());
         }
 
         public TachometerControl()
@@ -60,6 +112,50 @@ namespace Nitrogen.Controls.EngineTachometer
 
             // Белая обводка для круга
             _scalePen = new Pen(Brushes.White, 2);
+
+            // Инициализация таймера анимации стрелки.
+            _animationTimer = new DispatcherTimer
+            {
+                Interval = TimeSpan.FromMilliseconds(AnimationIntervalMs)
+            };
+
+            _animationTimer.Tick += (_, _) => UpdateAnimation();
+
+            // Синхронизация стрелки при открытии экрана.
+            AttachedToVisualTree += (_, _) =>
+            {
+                _displayedRPM = CurrentRPM;
+                InvalidateVisual();
+            };
+
+            // Остановка анимации при закрытии экрана.
+            DetachedFromVisualTree += (_, _) =>
+            {
+                _animationTimer.Stop();
+            };
+        }
+
+        /// <summary>
+        /// Запускает перемещение стрелки к новому значению RPM.
+        /// </summary>
+        private void StartAnimation()
+        {
+            if (!double.IsFinite(CurrentRPM))
+                return;
+
+            // Не запускаем анимацию вне визуального дерева.
+            if (VisualRoot == null)
+                return;
+
+            // Начинаем движение из текущего положения стрелки.
+            _startRPM = _displayedRPM;
+            _targetRPM = CurrentRPM;
+
+            _animationStart = Stopwatch.GetTimestamp();
+
+            // Запускаем таймер только при необходимости.
+            if (!_animationTimer.IsEnabled)
+                _animationTimer.Start();
         }
 
         public override void Render(DrawingContext context)
@@ -67,6 +163,35 @@ namespace Nitrogen.Controls.EngineTachometer
             base.Render(context);
 
             if (Bounds.Width <= 0 || Bounds.Height <= 0) return;
+
+            // DEBUG BEGIN
+#if DEBUG
+
+            long renderStart = Stopwatch.GetTimestamp();
+            long allocatedStart = GC.GetAllocatedBytesForCurrentThread();
+
+            // Инициализация периода измерений.
+            if (_debugPeriodStart == 0)
+                _debugPeriodStart = renderStart;
+
+            // Интервал между вызовами Render.
+            if (_debugLastRender != 0)
+            {
+                double intervalMs = Stopwatch
+                    .GetElapsedTime(_debugLastRender, renderStart)
+                    .TotalMilliseconds;
+
+                _debugIntervalCount++;
+                _debugIntervalTotalMs += intervalMs;
+                _debugIntervalMaxMs = Math.Max(
+                    _debugIntervalMaxMs, intervalMs);
+            }
+
+            _debugLastRender = renderStart;
+
+#endif
+            // DEBUG END
+
             var center = new Point(Bounds.Width / 2, Bounds.Height / 2);
 
             const double MinRPM = 0;
@@ -160,7 +285,7 @@ namespace Nitrogen.Controls.EngineTachometer
             }
 
             // 4. СТРЕЛКА
-            double clampedRPM = Math.Clamp(CurrentRPM, MinRPM, MaxRPM);
+            double clampedRPM = Math.Clamp(_displayedRPM, MinRPM, MaxRPM);
             double percent = (clampedRPM - MinRPM) / (MaxRPM - MinRPM);
             double angleDeg = StartAngle + percent * totalAngle;
             double angleRad = (angleDeg - 90.0) * (Math.PI / 180.0);
@@ -193,6 +318,92 @@ namespace Nitrogen.Controls.EngineTachometer
             // 5. СТУПИЦА
             context.DrawEllipse(_hubBrush, null, center, 15, 15);
             context.DrawEllipse(null, new Pen(Brushes.Gray, 1), center, 15, 15);
+
+
+            // DEBUG BEGIN
+#if DEBUG
+
+            // Время отрисовки и выделенная память.
+            double renderMs = Stopwatch
+                .GetElapsedTime(renderStart)
+                .TotalMilliseconds;
+
+            long allocatedBytes =
+                GC.GetAllocatedBytesForCurrentThread() - allocatedStart;
+
+            // Накопление статистики.
+            _debugRenderCount++;
+            _debugRenderTotalMs += renderMs;
+            _debugRenderMaxMs = Math.Max(_debugRenderMaxMs, renderMs);
+            _debugAllocatedBytes += allocatedBytes;
+
+            // Проверка периода вывода.
+            double elapsedMs = Stopwatch
+                .GetElapsedTime(_debugPeriodStart)
+                .TotalMilliseconds;
+
+            if (elapsedMs >= DebugIntervalMs)
+            {
+                double renderRate =
+                    _debugRenderCount * 1000.0 / elapsedMs;
+
+                double avgInterval = _debugIntervalCount > 0
+                    ? _debugIntervalTotalMs / _debugIntervalCount
+                    : 0;
+
+                Console.WriteLine(
+                    $"[Tachometer] " +
+                    $"RPM: {CurrentRPM:F0} | " +
+                    $"Render/s: {renderRate:F1} | " +
+                    $"Render avg: {_debugRenderTotalMs / _debugRenderCount:F3} ms | " +
+                    $"Render max: {_debugRenderMaxMs:F3} ms | " +
+                    $"Interval avg: {avgInterval:F2} ms | " +
+                    $"Interval max: {_debugIntervalMaxMs:F2} ms | " +
+                    $"Alloc avg: {_debugAllocatedBytes / _debugRenderCount} B");
+
+                // Сброс статистики.
+                _debugPeriodStart = Stopwatch.GetTimestamp();
+                _debugRenderCount = 0;
+                _debugRenderTotalMs = 0;
+                _debugRenderMaxMs = 0;
+                _debugIntervalCount = 0;
+                _debugIntervalTotalMs = 0;
+                _debugIntervalMaxMs = 0;
+                _debugAllocatedBytes = 0;
+            }
+
+#endif
+            // DEBUG END
+        }
+
+        /// <summary>
+        /// Вычисляет положение стрелки по прошедшему времени.
+        /// </summary>
+        private void UpdateAnimation()
+        {
+            double elapsedMs = Stopwatch
+                .GetElapsedTime(_animationStart)
+                .TotalMilliseconds;
+
+            // Нормализованный прогресс анимации: 0..1.
+            double progress = Math.Clamp(
+                elapsedMs / AnimationDurationMs,
+                0.0,
+                1.0);
+
+            // Линейная интерполяция.
+            _displayedRPM = _startRPM +
+                (_targetRPM - _startRPM) * progress;
+
+            // Завершение анимации.
+            if (progress >= 1.0)
+            {
+                _displayedRPM = _targetRPM;
+                _animationTimer.Stop();
+            }
+
+            InvalidateVisual();
         }
     }
 }
+
