@@ -81,6 +81,9 @@ namespace Nitrogen.Controls.EngineTachometer
 
         private readonly Brush _redZoneBrush = new SolidColorBrush(Colors.Red, 0.8);
 
+        // Кеш текстовых подписей шкалы (0–6).
+        private readonly FormattedText[] _scaleLabels = new FormattedText[7];
+
         public static readonly StyledProperty<double> CurrentRPMProperty =
             AvaloniaProperty.Register<TachometerControl, double>(
                 nameof(CurrentRPM),
@@ -112,6 +115,23 @@ namespace Nitrogen.Controls.EngineTachometer
 
             // Белая обводка для круга
             _scalePen = new Pen(Brushes.White, 2);
+
+            // Создаём текстовые подписи шкалы один раз.
+            var typeface = new Typeface("Arial");
+
+            for (int i = 0; i < _scaleLabels.Length; i++)
+            {
+                _scaleLabels[i] = new FormattedText(
+                    i.ToString(),
+                    CultureInfo.CurrentCulture,
+                    FlowDirection.LeftToRight,
+                    typeface,
+                    16,
+                    Brushes.White)
+                {
+                    TextAlignment = TextAlignment.Center
+                };
+            }
 
             // Инициализация таймера анимации стрелки.
             _animationTimer = new DispatcherTimer
@@ -264,13 +284,8 @@ namespace Nitrogen.Controls.EngineTachometer
                     double textX = center.X + textRadius * Math.Cos(currentAngleRad);
                     double textY = center.Y + textRadius * Math.Sin(currentAngleRad);
 
-                    var formattedText = new FormattedText(
-                        (i / 2).ToString(),
-                        CultureInfo.CurrentCulture,
-                        FlowDirection.LeftToRight,
-                        new Typeface("Arial"),
-                        16,
-                        Brushes.White);
+                    // Используем ранее созданную подпись шкалы.
+                    var formattedText = _scaleLabels[i / 2];
 
                     formattedText.TextAlignment = TextAlignment.Center;
                     double offsetY = -formattedText.Height / 2;
